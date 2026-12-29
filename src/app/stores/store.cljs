@@ -22,7 +22,9 @@
 
 (defn search-items
   [text]
-  (->> @cache-items
-       (filter (fn [item]
-                 (str/includes? (:title item) text)))
-       (reset! items)))
+  (let [query (str/lower-case (or text ""))]
+    (->> @cache-items
+         (filter (fn [item]
+                   (when-let [title (:title item)]
+                     (str/includes? (str/lower-case title) query))))
+         (reset! items))))
