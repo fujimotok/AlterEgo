@@ -19,5 +19,14 @@
   "scope": "./",
   "display": "standalone",
   "theme_color": "#DEE",
-  "background_color": "#DEE"
+  "background_color": "#DEE",
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
