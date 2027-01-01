@@ -7,6 +7,7 @@
     [app.views.two-face :refer [two-face]]
     ;; icons
     [reagent-mui.icons.abc :refer [abc]]
+    [reagent-mui.icons.content-copy :refer [content-copy]]
     [reagent-mui.icons.delete-icon :refer [delete]]
     [reagent-mui.icons.edit :refer [edit]]
     [reagent-mui.icons.expand-more :refer [expand-more]]
@@ -38,9 +39,12 @@
         [link {:style {:margin "8px 16px 8px 0px"}}]
         [:a {:href (:url item), :target "_blank" :style {:overflow "hidden", :white-space "nowrap", :text-overflow "ellipsis"}}
          [typography {:variant "body1"} (:url item)]]]
-       [:div {:style {:display "flex" :align-items "center"}}
-        [person {:style {:margin "8px 16px 8px 0px"}}]
-        [typography {:variant "body1"} (:name item)]]
+       [:div {:style {:display "flex" :align-items "center" :justify-content "space-between" :width "100%"}}
+        [:div {:style {:display "flex" :align-items "center"}}
+         [person {:style {:margin "8px 16px 8px 0px"}}]
+         [typography {:variant "body1"} (:name item)]]
+        [icon-button {:size "small" :on-click #(.writeText (.-clipboard js/navigator) (:name item))}
+         [content-copy]]]
        [:div {:style {:display "flex" :align-items "center"}}
         [abc {:style {:margin "8px 16px 8px 0px"}}]
         [two-face {:id (:id item), :val (:val item)}]]]

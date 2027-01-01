@@ -5,6 +5,7 @@
     [app.views.modal-dialog :refer [modal-dialog]]
     [cljs.core.async :refer [chan <! >!]]
     ;; icons
+    [reagent-mui.icons.content-copy :refer [content-copy]]
     [reagent-mui.icons.visibility :refer [visibility]]
     [reagent-mui.icons.visibility-off :refer [visibility-off]]
     ;; material-ui react components
@@ -38,6 +39,17 @@
           (decode passkey id val code)
           (reset! visible true))))))
 
+(defn copy-code
+  [modal ch id val]
+  (go
+    (let [passkey (<! (get-passkey))
+          v (if (empty? passkey)
+              (do (reset! modal true) (<! ch))
+              passkey)
+          decrypted (<! (decrypt-text (:v1 v) (:v2 v) (str id) val))]
+      (when decrypted
+        (.writeText (.-clipboard js/navigator) decrypted)))))
+
 
 ;; define reagent react component
 (defn two-face
@@ -51,15 +63,17 @@
        (if @visible
          [grid  [typography {:variant "body1"} @code]]
          [grid  [typography {:variant "body1"} val]])
-       (if @visible
-         [grid {:item true :xs 1}
+       [grid {:item true :xs 2 :style {:display "flex" :justify-content "flex-end"}}
+        [icon-button
+         {:on-click #(copy-code modal ch id val)}
+         [content-copy]]
+        (if @visible
           [icon-button
            {:on-click #(hide visible)}
-           [visibility]]]
-         [grid {:item true :xs 1}
+           [visibility]]
           [icon-button
            {:on-click #(show visible modal ch id val code)}
-           [visibility-off]]])
+           [visibility-off]])]
        [modal-dialog {:open @modal
                       :on-close (fn [v1 v2]
                                   (go (reset! modal false)
